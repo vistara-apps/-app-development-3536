@@ -1,67 +1,120 @@
-import React, { useState } from 'react'
-import { ArrowLeft, Plus, TrendingUp, Settings, Play } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { ArrowLeft, Plus, TrendingUp, Settings, Play, Save, Download, Zap, Target, BarChart3 } from 'lucide-react'
+import { 
+  generateMockMarketData, 
+  strategies, 
+  runBacktest, 
+  optimizeStrategy 
+} from '../utils/backtesting'
+import { useStrategyStore } from '../store'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 const StrategyBuilder = ({ onBack }) => {
   const [selectedStrategy, setSelectedStrategy] = useState(null)
   const [backtestResults, setBacktestResults] = useState(null)
   const [isRunningBacktest, setIsRunningBacktest] = useState(false)
+  const [isOptimizing, setIsOptimizing] = useState(false)
+  const [marketData, setMarketData] = useState([])
+  const [activeTab, setActiveTab] = useState('builder')
+  
+  const { 
+    strategies: savedStrategies, 
+    saveStrategy, 
+    deleteStrategy, 
+    saveBacktestResults 
+  } = useStrategyStore()
 
-  const strategyTemplates = [
-    {
-      id: 1,
-      name: 'Moving Average Crossover',
-      description: 'Buy when short MA crosses above long MA, sell when it crosses below',
-      parameters: {
-        shortMA: 10,
-        longMA: 20,
-        stopLoss: 5,
-        takeProfit: 10
-      },
-      difficulty: 'Beginner'
-    },
-    {
-      id: 2,
-      name: 'RSI Overbought/Oversold',
-      description: 'Buy when RSI is oversold (below 30), sell when overbought (above 70)',
-      parameters: {
-        rsiPeriod: 14,
-        oversoldLevel: 30,
-        overboughtLevel: 70,
-        stopLoss: 5
-      },
-      difficulty: 'Intermediate'
-    },
-    {
-      id: 3,
-      name: 'Bollinger Band Bounce',
-      description: 'Buy at lower band, sell at upper band',
-      parameters: {
-        period: 20,
-        standardDeviations: 2,
-        stopLoss: 3,
-        takeProfit: 8
-      },
-      difficulty: 'Advanced'
-    }
-  ]
+  // Initialize market data on component mount
+  useEffect(() => {
+    const data = generateMockMarketData(252, 100, 0.02)
+    setMarketData(data)
+  }, [])
 
-  const handleRunBacktest = async () => {
-    setIsRunningBacktest(true)
+  const strategyTemplates = Object.entries(strategies).map(([key, strategy]) => ({
+    id: key,
+    name: strategy.name,
+    description: strategy.description,
+    parameters: Object.entries(strategy.parameters).reduce((acc, [param, config]) => {
+      acc[param] = config.default
+      return acc
+    }, {}),
+    difficulty: 'Intermediate',
+    strategy: strategy
+  }))
+
+  const runStrategyBacktest = async (strategyKey, params) => {
+    if (!marketData.length) return
     
-    // Simulate backtest running
-    setTimeout(() => {
-      setBacktestResults({
-        totalReturn: 12.5,
-        winRate: 68,
-        totalTrades: 45,
-        winningTrades: 31,
-        losingTrades: 14,
-        maxDrawdown: 8.2,
-        sharpeRatio: 1.34,
-        profitFactor: 1.8
+    setIsRunningBacktest(true)
+    try {
+      // Simulate processing time
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      
+      const strategy = strategies[strategyKey]
+      const results = runBacktest(marketData, strategy, params, {
+        initialCapital: 10000,
+        commission: 0.001,
+        slippage: 0.001
       })
+      
+      setBacktestResults(results)
+      
+      // Save results to store
+      if (selectedStrategy) {
+        saveBacktestResults(selectedStrategy.id, results)
+      }
+    } catch (error) {
+      console.error('Backtest failed:', error)
+    } finally {
       setIsRunningBacktest(false)
-    }, 3000)
+    }
+  }
+
+  const optimizeStrategyParams = async (strategyKey) => {
+    if (!marketData.length) return
+    
+    setIsOptimizing(true)
+    try {
+      const strategy = strategies[strategyKey]
+      const paramRanges = strategy.parameters
+      
+      const optimization = optimizeStrategy(marketData, strategy, paramRanges, {
+        metric: 'totalReturn',
+        maxIterations: 50
+      })
+      
+      if (optimization.bestResult) {
+        setBacktestResults(optimization.bestResult)
+        // Update strategy parameters with optimized values
+        if (selectedStrategy) {
+          setSelectedStrategy(prev => ({
+            ...prev,
+            parameters: optimization.bestParams
+          }))
+        }
+      }
+    } catch (error) {
+      console.error('Optimization failed:', error)
+    } finally {
+      setIsOptimizing(false)
+    }
+  }
+
+  const handleSaveStrategy = () => {
+    if (!selectedStrategy) return
+    
+    const strategyToSave = {
+      ...selectedStrategy,
+      backtestResults: backtestResults?.summary || null
+    }
+    
+    saveStrategy(strategyToSave)
+  }
+
+  const handleRunBacktest = () => {
+    if (selectedStrategy) {
+      runStrategyBacktest(selectedStrategy.id, selectedStrategy.parameters)
+    }
   }
 
   return (

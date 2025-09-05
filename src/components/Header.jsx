@@ -6,7 +6,8 @@ const Header = ({ currentView, onViewChange }) => {
     { id: 'dashboard', label: 'Dashboard', active: currentView === 'dashboard' },
     { id: 'learning', label: 'Learn', active: currentView === 'learning' },
     { id: 'simulation', label: 'Practice', active: currentView === 'simulation' },
-    { id: 'strategy', label: 'Strategy', active: currentView === 'strategy' }
+    { id: 'strategy', label: 'Strategy', active: currentView === 'strategy' },
+    { id: 'risk', label: 'Risk Tools', active: currentView === 'risk' }
   ]
 
   return (
