@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowLeft, CheckCircle, Play, BookOpen, Quiz } from 'lucide-react'
+import { ArrowLeft, CheckCircle, Play, BookOpen, HelpCircle } from 'lucide-react'
 import ProgressBar from './ProgressBar'
 
 const LearningModule = ({ onBack }) => {
@@ -117,7 +117,7 @@ const LearningModule = ({ onBack }) => {
                     {lesson.completed ? (
                       <CheckCircle className="w-5 h-5 text-green-400" />
                     ) : lesson.type === 'quiz' ? (
-                      <Quiz className="w-5 h-5 text-purple-400" />
+                      <HelpCircle className="w-5 h-5 text-purple-400" />
                     ) : (
                       <BookOpen className="w-5 h-5 text-gray-400" />
                     )}
@@ -135,7 +135,7 @@ const LearningModule = ({ onBack }) => {
             <div className="flex items-center space-x-3 mb-6">
               <div className="p-2 bg-purple-500/20 rounded-lg">
                 {currentLessonData.type === 'quiz' ? (
-                  <Quiz className="w-5 h-5 text-purple-400" />
+                  <HelpCircle className="w-5 h-5 text-purple-400" />
                 ) : (
                   <BookOpen className="w-5 h-5 text-purple-400" />
                 )}
