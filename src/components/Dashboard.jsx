@@ -151,6 +151,13 @@ const Dashboard = ({ userProgress, onViewChange }) => {
                 <div className="font-medium">Build Strategy</div>
                 <div className="text-sm text-gray-400">Create and backtest strategies</div>
               </button>
+              <button 
+                onClick={() => onViewChange('risk')}
+                className="w-full bg-dark-bg hover:bg-white/5 border border-dark-border rounded-lg p-3 text-left transition-all"
+              >
+                <div className="font-medium">Risk Management</div>
+                <div className="text-sm text-gray-400">Calculate position sizes & risk</div>
+              </button>
             </div>
           </div>
 

@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard'
 import LearningModule from './components/LearningModule'
 import TradingSimulation from './components/TradingSimulation'
 import StrategyBuilder from './components/StrategyBuilder'
+import RiskManagementToolkit from './components/RiskManagementToolkit'
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard')
@@ -27,6 +28,8 @@ function App() {
         return <TradingSimulation onBack={() => setCurrentView('dashboard')} />
       case 'strategy':
         return <StrategyBuilder onBack={() => setCurrentView('dashboard')} />
+      case 'risk':
+        return <RiskManagementToolkit onBack={() => setCurrentView('dashboard')} />
       default:
         return <Dashboard userProgress={userProgress} onViewChange={handleViewChange} />
     }
